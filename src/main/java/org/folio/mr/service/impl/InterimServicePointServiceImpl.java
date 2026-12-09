@@ -39,17 +39,17 @@ public class InterimServicePointServiceImpl implements InterimServicePointServic
     executionService.executeSystemUserScoped(centralTenantId, this::create);
   }
 
-  private void create() {
+  private Void create() {
     try {
       servicePointClient.create(buildInterimServicePoint());
       log.info("create:: Interim service point created");
     } catch (HttpStatusCodeException e) {
-      if (isAlreadyExists(e)) {
-        log.info("create:: Interim service point already exists, ignoring");
-        return;
+      if (!isAlreadyExists(e)) {
+        throw e;
       }
-      throw e;
+      log.info("create:: Interim service point already exists, ignoring");
     }
+    return null;
   }
 
   static boolean isAlreadyExists(HttpStatusCodeException e) {
