@@ -32,14 +32,11 @@ public class InterimServicePointServiceImpl implements InterimServicePointServic
   @Override
   public void createInterimServicePoint() {
     var currentTenantId = context.getTenantId();
-    var centralTenantId = executionService.executeSystemUserScoped(currentTenantId,
-      () -> consortiumService.getCentralTenantId(currentTenantId)).orElse(currentTenantId);
+    // empty in a non-ECS (single tenant) environment, where the current tenant acts as "central"
+    var centralTenantId = consortiumService.getCentralTenantId(currentTenantId).orElse(currentTenantId);
 
     log.info("createInterimServicePoint:: creating Interim service point in tenant {}", centralTenantId);
-    executionService.executeSystemUserScoped(centralTenantId, () -> {
-      create();
-      return null;
-    });
+    executionService.executeSystemUserScoped(centralTenantId, this::create);
   }
 
   private void create() {

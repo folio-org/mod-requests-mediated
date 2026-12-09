@@ -43,13 +43,13 @@ class InterimServicePointServiceImplTest {
   @SuppressWarnings("unchecked")
   void setUp() {
     when(context.getTenantId()).thenReturn("member");
-    when(consortiumService.getCentralTenantId("member")).thenReturn(Optional.of("central"));
     when(executionService.executeSystemUserScoped(any(String.class), any(Callable.class)))
       .thenAnswer(inv -> ((Callable<?>) inv.getArgument(1)).call());
   }
 
   @Test
   void createsServicePointInCentralTenant() {
+    when(consortiumService.getCentralTenantId("member")).thenReturn(Optional.of("central"));
     service.createInterimServicePoint();
 
     verify(executionService).executeSystemUserScoped(eq("central"), any(Callable.class));
@@ -62,7 +62,18 @@ class InterimServicePointServiceImplTest {
   }
 
   @Test
+  void usesCurrentTenantWhenCentralTenantIsNotResolved() {
+    when(consortiumService.getCentralTenantId("member")).thenReturn(Optional.empty());
+
+    service.createInterimServicePoint();
+
+    verify(executionService).executeSystemUserScoped(eq("member"), any(Callable.class));
+    verify(servicePointClient).create(any());
+  }
+
+  @Test
   void duplicateIsIgnored() {
+    when(consortiumService.getCentralTenantId("member")).thenReturn(Optional.of("central"));
     doThrow(error(HttpStatus.UNPROCESSABLE_ENTITY, "id value already exists in table service_point"))
       .when(servicePointClient).create(any());
 
@@ -72,6 +83,7 @@ class InterimServicePointServiceImplTest {
 
   @Test
   void otherErrorsArePropagated() {
+    when(consortiumService.getCentralTenantId("member")).thenReturn(Optional.of("central"));
     doThrow(error(HttpStatus.UNPROCESSABLE_ENTITY, "name is required")).when(servicePointClient).create(any());
     assertThrows(HttpClientErrorException.class, () -> service.createInterimServicePoint());
 
