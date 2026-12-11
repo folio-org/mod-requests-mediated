@@ -82,6 +82,16 @@ class InterimServicePointServiceImplTest {
   }
 
   @Test
+  void servicePointExistsMessageIsIgnored() {
+    when(consortiumService.getCentralTenantId("member")).thenReturn(Optional.of("central"));
+    doThrow(error(HttpStatus.UNPROCESSABLE_ENTITY, "Service Point Exists"))
+      .when(servicePointClient).create(any());
+
+    assertDoesNotThrow(() -> service.createInterimServicePoint());
+    verify(servicePointClient).create(any());
+  }
+
+  @Test
   void otherErrorsArePropagated() {
     when(consortiumService.getCentralTenantId("member")).thenReturn(Optional.of("central"));
     doThrow(error(HttpStatus.UNPROCESSABLE_ENTITY, "name is required")).when(servicePointClient).create(any());

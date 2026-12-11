@@ -59,7 +59,8 @@ public class InterimServicePointServiceImpl implements InterimServicePointServic
       return false;
     }
     var body = Optional.ofNullable(e.getResponseBodyAsString()).orElse("").toLowerCase(Locale.ROOT);
-    return body.contains("already exists") || body.contains("duplicate");
+    return body.contains("service point exists") || body.contains("already exists")
+      || body.contains("duplicate");
   }
 
   static ServicePoint buildInterimServicePoint() {
