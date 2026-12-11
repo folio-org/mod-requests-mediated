@@ -298,6 +298,7 @@
           ],
           "pathPattern": "/_/tenant",
           "modulePermissions": [
+            "user-tenants.collection.get",
             "users.collection.get",
             "users.item.post",
             "login.item.post",
