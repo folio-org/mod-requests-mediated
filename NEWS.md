@@ -1,3 +1,6 @@
+## 1.4.0 In progress
+* Add DeployConfig.json (ADR-0013 Configuration Management) (MODREQMED-240)
+
 ## 1.3.0 2026-04-15
 * Increase memory allocation to 1gb (MODREQMED-103)
 * Fetch item for in-transit slips from the lending tenant (MODREQMED-105)

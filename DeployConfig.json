@@ -1,0 +1,258 @@
+{
+  "_disclaimer": "Default values are calibrated against the bugfest reference baseline of 3 standalone tenants and 11 consortia tenants. See ADR-0013 (Module configuration management) for the governance model behind this file.",
+  "description": "mod-requests-mediated configuration template",
+  "moduleDefaults": {
+    "resources": [
+      {
+        "name": "cpu",
+        "value": "64",
+        "description": "CPU request/limit for the mod-requests-mediated container"
+      },
+      {
+        "name": "memory",
+        "value": "1024",
+        "description": "Memory hard limit for the mod-requests-mediated container in MiB"
+      },
+      {
+        "name": "memoryReservation",
+        "value": "922",
+        "description": "Memory reservation (soft limit) for the mod-requests-mediated container in MiB"
+      }
+    ],
+    "java": [
+      {
+        "name": "xmx",
+        "value": "640m",
+        "description": "Maximum Java heap size"
+      },
+      {
+        "name": "MaxMetaspaceSize",
+        "value": "128m",
+        "description": "Maximum Java metaspace size"
+      },
+      {
+        "name": "MetaspaceSize",
+        "value": "88m",
+        "description": "Initial Java metaspace size"
+      }
+    ],
+    "deployment": {
+      "isHaSupported": true,
+      "replicasRecommendedCount": 2,
+      "description": "mod-requests-mediated is stateless and supports horizontal scaling; Kafka consumer groups coordinate shared event processing."
+    },
+    "kong": {
+      "timeouts": {
+        "connect": "60s",
+        "send": "60s",
+        "read": "60s"
+      },
+      "description": "Default Kong proxy timeouts are sufficient for mod-requests-mediated API requests."
+    },
+    "EnvVars": [
+      {
+        "name": "JAVA_OPTIONS",
+        "value": "-XX:MaxRAMPercentage=66.0",
+        "description": "Additional JVM options applied to the mod-requests-mediated process.",
+        "type": "CONFIG",
+        "essential": false
+      },
+      {
+        "name": "OKAPI_URL",
+        "value": "http://okapi:9130",
+        "description": "Okapi base URL used to log in the system user.",
+        "type": "CONFIG",
+        "essential": true
+      },
+      {
+        "name": "ENV",
+        "value": "folio",
+        "description": "Logical deployment name used as the prefix in Kafka topic names and consumer group id.",
+        "type": "CONFIG",
+        "essential": false
+      },
+      {
+        "name": "DB_HOST",
+        "value": "postgres",
+        "description": "PostgreSQL host name.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_PORT",
+        "value": "5432",
+        "description": "PostgreSQL port.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_USERNAME",
+        "value": "folio_admin",
+        "description": "PostgreSQL user name.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_PASSWORD",
+        "value": null,
+        "description": "PostgreSQL user password.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_DATABASE",
+        "value": "okapi_modules",
+        "description": "PostgreSQL database name.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_QUERYTIMEOUT",
+        "value": "60000",
+        "description": "Database query timeout in milliseconds.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_CHARSET",
+        "value": "UTF-8",
+        "description": "Database connection charset.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_MAXPOOLSIZE",
+        "value": "5",
+        "description": "Maximum size of the database connection pool.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_HOST",
+        "value": "kafka",
+        "description": "Kafka broker host used by the module's event consumers and producers.",
+        "type": "KAFKA",
+        "essential": true
+      },
+      {
+        "name": "KAFKA_PORT",
+        "value": "9092",
+        "description": "Kafka broker port.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_SECURITY_PROTOCOL",
+        "value": "PLAINTEXT",
+        "description": "Kafka security protocol (PLAINTEXT or SSL).",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_SSL_KEYSTORE_LOCATION",
+        "value": null,
+        "description": "Location of the Kafka key store file (optional, two-way authentication).",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_SSL_KEYSTORE_PASSWORD",
+        "value": null,
+        "description": "Password of the Kafka key store file.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_SSL_TRUSTSTORE_LOCATION",
+        "value": null,
+        "description": "Location of the Kafka trust store file.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_SSL_TRUSTSTORE_PASSWORD",
+        "value": null,
+        "description": "Password of the Kafka trust store file.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "SECURE_TENANT_ID",
+        "value": null,
+        "description": "Name of the secure tenant; has no default and must be provided.",
+        "type": "CONFIG",
+        "essential": true
+      },
+      {
+        "name": "SYSTEM_USER_ENABLED",
+        "value": true,
+        "description": "Defines if the system user is created at tenant initialization.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "SYSTEM_USER_NAME",
+        "value": "mod-requests-mediated",
+        "description": "User name of the mod-requests-mediated system user.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "SYSTEM_USER_PASSWORD",
+        "value": null,
+        "description": "Password of the mod-requests-mediated system user (not required for dev environments).",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "BATCH_REQUEST_MAX_ITEMS",
+        "value": "50",
+        "description": "Maximum number of items allowed in a single multi-item batch request.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "BATCH_REQUEST_THREADS_NUM",
+        "value": "4",
+        "description": "Number of threads in the Fork-Join pool used to execute batch requests.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "BATCH_REQUEST_EXECUTION_TIMEOUT",
+        "value": "10m",
+        "description": "Maximum execution timeout for batch request processing.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "BATCH_REQUEST_LAST_EXECUTIONS_CACHE_SIZE",
+        "value": "25",
+        "description": "Maximum cache size for the latest batch request flow executions.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "BATCH_REQUEST_PRINT_RESULTS",
+        "value": false,
+        "description": "Defines if batch request execution results are printed in logs.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "BATCH_REQUEST_STALE_THRESHOLD",
+        "value": "1h",
+        "description": "Maximum duration since last processing after which a batch request is considered stale.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "BATCH_REQUEST_STALE_QUERY_LIMIT",
+        "value": "10",
+        "description": "Maximum number of stale batch requests processed at once by the Timer API.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      }
+    ]
+  }
+}
