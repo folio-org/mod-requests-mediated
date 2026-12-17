@@ -10,19 +10,19 @@
       },
       {
         "name": "memory",
-        "value": "1024",
+        "value": "1500",
         "description": "Memory hard limit for the mod-requests-mediated container in MiB"
       },
       {
         "name": "memoryReservation",
-        "value": "922",
+        "value": "1024",
         "description": "Memory reservation (soft limit) for the mod-requests-mediated container in MiB"
       }
     ],
     "java": [
       {
         "name": "xmx",
-        "value": "640m",
+        "value": "990m",
         "description": "Maximum Java heap size"
       },
       {
